@@ -1,4 +1,4 @@
-"""python -m cardvault.server  -> starts the API + UI and prints the phone pairing link."""
+"""python -m jestersvault.server  -> starts the API + UI and prints the phone pairing link."""
 import argparse
 
 import uvicorn
@@ -15,7 +15,7 @@ def main():
     print(f"\n  Data folder: {config.DATA_DIR}")
     print(f"  Desktop:  http://localhost:{a.port}")
     print(f"  Phone:    http://{lan_ip()}:{a.port}/?token={config.get_token()}   (or scan the QR on the Pair tab)\n")
-    uvicorn.run("cardvault.server.app:app", host=a.host, port=a.port, log_level="warning")
+    uvicorn.run("jestersvault.server.app:app", host=a.host, port=a.port, log_level="warning")
 
 
 main()

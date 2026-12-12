@@ -3,7 +3,7 @@
 import argparse, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cardvault.vision.index import build_index
+from jestersvault.vision.index import build_index
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--game", default="mtg")

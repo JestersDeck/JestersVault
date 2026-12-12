@@ -1,8 +1,8 @@
 import cv2, numpy as np, pytest
 from fastapi.testclient import TestClient
-from cardvault.server.app import app
-from cardvault.vision.detect import CANON_H, CANON_W
-from cardvault.vision.synth import simulate_photo
+from jestersvault.server.app import app
+from jestersvault.vision.detect import CANON_H, CANON_W
+from jestersvault.vision.synth import simulate_photo
 from conftest import fake_card
 
 
@@ -49,7 +49,7 @@ def test_reject_and_bad_upload(client):
 
 
 def test_non_local_clients_need_the_pairing_token(catalogue):
-    from cardvault import config
+    from jestersvault import config
     with TestClient(app, client=("192.168.1.50", 5000)) as c:
         assert c.get("/api/scans").status_code == 401
         assert c.get("/api/scans", headers={"X-Token": "nope"}).status_code == 401

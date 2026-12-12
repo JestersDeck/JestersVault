@@ -7,7 +7,7 @@
 import argparse, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cardvault.ingest import ingest
+from jestersvault.ingest import ingest
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--query", action="append", default=[], help="Scryfall search; repeatable")

@@ -56,7 +56,7 @@ activate = r".venv\Scripts\python" if os.name == "nt" else ".venv/bin/python"
 print(f"""
 Done. Start it with:
 
-    {activate} -m cardvault.server
+    {activate} -m jestersvault.server
 
 then open http://localhost:8000 on this computer. It also prints a phone link (same Wi-Fi) and a QR code
 appears on the app's "Pair phone" tab.

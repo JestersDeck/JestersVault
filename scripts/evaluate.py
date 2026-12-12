@@ -11,10 +11,10 @@ import argparse, collections, json, random, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cv2, numpy as np
-from cardvault import config, db
-from cardvault.vision.detect import CANON_H, CANON_W
-from cardvault.vision.matcher import Matcher
-from cardvault.vision.synth import simulate_photo
+from jestersvault import config, db
+from jestersvault.vision.detect import CANON_H, CANON_W
+from jestersvault.vision.matcher import Matcher
+from jestersvault.vision.synth import simulate_photo
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--game", default="mtg")

@@ -1,4 +1,4 @@
-"""CardVault API. Run on the PC; the desktop UI and the phone both talk to it.
+"""JestersVault API. Run on the PC; the desktop UI and the phone both talk to it.
 
 Flow: a device uploads a photo -> server recognises it -> the scan lands in the *inbox* as
 'pending' with ranked candidates. Nothing enters the collection until the user commits it
@@ -39,7 +39,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="CardVault", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="JestersVault", version="0.1.0", lifespan=lifespan)
 
 
 # ------------------------------------------------------------------ auth

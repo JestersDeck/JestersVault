@@ -1,8 +1,8 @@
 """Printed-text parsing and evidence rules. Inputs are real OCR outputs observed on card scans,
 including the ones that exposed bugs (marked REGRESSION)."""
-from cardvault.vision.ocr import parse_footer, parse_title, parse_lines
-from cardvault.vision.evidence import evaluate, title_ratio
-from cardvault.vision.ocr import OcrReading
+from jestersvault.vision.ocr import parse_footer, parse_title, parse_lines
+from jestersvault.vision.evidence import evaluate, title_ratio
+from jestersvault.vision.ocr import OcrReading
 
 KNOWN = {"m21", "2xm", "lea", "sld", "cmr", "plst", "7ed"}
 

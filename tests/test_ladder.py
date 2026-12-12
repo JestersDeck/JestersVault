@@ -1,10 +1,10 @@
 """The escalation ladder: cheap checks first, climb only when unsure, and the printed text can
 rescue a printing the visual search missed (that is the point of having two independent signals)."""
 import cv2, numpy as np, pytest
-from cardvault.vision import ocr as ocr_mod
-from cardvault.vision.detect import CANON_H, CANON_W
-from cardvault.vision.matcher import Matcher
-from cardvault.vision.synth import simulate_photo
+from jestersvault.vision import ocr as ocr_mod
+from jestersvault.vision.detect import CANON_H, CANON_W
+from jestersvault.vision.matcher import Matcher
+from jestersvault.vision.synth import simulate_photo
 from conftest import fake_card
 
 needs_ocr = pytest.mark.skipif(not ocr_mod.available(), reason="OCR engine not installed")
@@ -40,7 +40,7 @@ def test_ocr_reads_the_printed_number_from_a_photo(catalogue):
 
 @needs_ocr
 def test_ocr_reads_number_and_set_code_from_a_clean_card(catalogue):
-    from cardvault.games import get_profile
+    from jestersvault.games import get_profile
     rd = ocr_mod.read_card(fake_card(14), get_profile("mtg"), {"tst"})
     assert (rd.number, rd.total, rd.set_code) == (14, 150, "tst")
 

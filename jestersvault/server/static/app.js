@@ -1,4 +1,4 @@
-// CardVault web UI: one codebase for phone and desktop. No build step.
+// JestersVault web UI: one codebase for phone and desktop. No build step.
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -33,14 +33,31 @@ async function init() {
     $('#conn').textContent = `● ${META.printings.toLocaleString()} cards loaded`; $('#conn').style.color = 'var(--ok)';
   } catch (e) { $('#conn').textContent = '● cannot reach PC'; $('#conn').style.color = 'var(--bad)'; }
   $('#device').value = localStorage.getItem('cv_device') || (/Mobi|Android|iPhone/.test(navigator.userAgent) ? 'phone' : 'desktop');
-  refreshBadge(); renderQueue();
+  refreshBadge(); migrateOldQueue().then(renderQueue, renderQueue);
 }
 $('#device').onchange = () => localStorage.setItem('cv_device', $('#device').value);
 
 // ---- offline queue (IndexedDB): photos taken while the PC is unreachable wait here
-const idb = new Promise((res, rej) => { const r = indexedDB.open('cardvault', 1); r.onupgradeneeded = () => r.result.createObjectStore('q', {keyPath: 'id', autoIncrement: true}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idb = new Promise((res, rej) => { const r = indexedDB.open('jestersvault', 1); r.onupgradeneeded = () => r.result.createObjectStore('q', {keyPath: 'id', autoIncrement: true}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const qop = async (mode, fn) => { const db = await idb; return new Promise((res, rej) => { const st = db.transaction('q', mode).objectStore('q'); const rq = fn(st); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); }); };
 const qAdd = item => qop('readwrite', s => s.add(item)); const qAll = () => qop('readonly', s => s.getAll()); const qDel = id => qop('readwrite', s => s.delete(id));
+
+// photos queued before the rename sit in the old 'cardvault' database: move them over once
+const migrateOldQueue = () => new Promise(done => {
+  const r = indexedDB.open('cardvault');
+  r.onupgradeneeded = () => r.transaction.abort();  // it never existed: don't create it
+  r.onerror = e => { e.preventDefault(); done(); };
+  r.onsuccess = () => {
+    const old = r.result, finish = () => { old.close(); done(); };
+    if (!old.objectStoreNames.contains('q')) return finish();
+    const rq = old.transaction('q').objectStore('q').getAll();
+    rq.onerror = finish;
+    rq.onsuccess = async () => {
+      try { for (const {id, ...item} of rq.result) { await qAdd(item); old.transaction('q', 'readwrite').objectStore('q').delete(id); } }
+      finally { finish(); }
+    };
+  };
+});
 
 const uploads = [];  // in-memory log of this session
 async function sendFile(file, game, device) {

@@ -1,4 +1,4 @@
-# CardVault (prototype)
+# JestersVault (prototype)
 
 Scan trading cards with a phone or PC, identify the exact printing, review, then add to a
 collection database on your PC. Magic: The Gathering first; built so other games plug in.
@@ -17,9 +17,9 @@ is the check. If anything fails, fix the project, not the machine, and note it h
 3. Unzip the project somewhere ordinary, e.g. `Documents\CardVault` (not a hidden folder, no OneDrive-synced
    Desktop/Documents if it is set to "files on demand"; large downloads can stall there).
 4. In that folder: `python scripts/bootstrap.py --quick` (about a minute: installs, loads two sets, builds the
-   index, runs the tests). All 39 tests should pass.
+   index, runs the tests). All 42 tests should pass.
 5. Then the full 2015-forward data: `python scripts/bootstrap.py` (~20-30 min, ~7 GB, safe to re-run if interrupted).
-6. Start it: `.venv\Scripts\python -m cardvault.server`, open http://localhost:8000.
+6. Start it: `.venv\Scripts\python -m jestersvault.server`, open http://localhost:8000.
    The first start may show a Windows Firewall prompt: allow **Private networks** so your phone can reach it.
 7. Phone: same Wi-Fi, open the Pair phone tab and scan the QR code.
 8. `python scripts/doctor.py` should report "layout: OK". Run `python scripts/backup.py` before big changes.
@@ -35,10 +35,10 @@ Everything lives in a single folder (this one). Open your Claude Code session he
 
 ```
 CardVault/                   <- the one working folder (project root)
-  cardvault/  scripts/  tests/  README.md  CLAUDE.md  pyproject.toml  .git/   <- code
+  jestersvault/  scripts/  tests/  README.md  CLAUDE.md  pyproject.toml  .git/   <- code
   .venv/                     <- the Python environment (created by bootstrap; nothing is installed system-wide)
   data/                      <- ALL program data; nothing is stored anywhere else
-    cardvault.db             <- database: card catalogue, YOUR COLLECTION, scans, corrections
+    jestersvault.db          <- database: card catalogue, YOUR COLLECTION, scans, corrections
     images/mtg/              <- reference card images (re-downloadable, large)
     index/                   <- recognition index (rebuildable)
     scans/                   <- every photo you uploaded + its cropped card (also future training data)
@@ -52,6 +52,8 @@ CardVault/                   <- the one working folder (project root)
 * `python scripts/backup.py` snapshots what cannot be re-created (database, scans, test photos, models, token), a few MB
   instead of GBs. Card images and the index are left out: the ingest scripts rebuild them. Run it before big changes.
 * Moving to another computer or drive: copy the folder (or just `data/` + a fresh unzip of the code) and run `bootstrap.py`.
+* The project was renamed from CardVault; an older working folder keeps its name, and `data/cardvault.db` is renamed to
+  `jestersvault.db` automatically on first start.
 * Put the folder somewhere ordinary (e.g. `Documents`), not inside a hidden directory.
 
 ## Run it
@@ -62,7 +64,7 @@ python scripts/ingest_mtg.py --query "set:2xm" --query "set:m21"   # a few sets,
 python scripts/ingest_mtg.py --query "game:paper date>=2019-01-01"  # ~60k printings, ~6 GB of images, ~15 min
 # or --bulk for everything. Any Scryfall search works, e.g. --query "set:mh3" to add one set.
 python scripts/build_index.py
-python -m cardvault.server          # prints the desktop URL and the phone pairing link
+python -m jestersvault.server          # prints the desktop URL and the phone pairing link
 python -m pytest                    # network-free tests
 python scripts/evaluate.py --n 400  # accuracy on simulated phone photos
 ```
@@ -79,7 +81,7 @@ keeps photos in IndexedDB and uploads them when you tap Retry.
 ## Architecture (and why it scales to a product)
 
 ```
-cardvault/
+jestersvault/
   games/     one adapter + GameProfile per game (data source, art box, finishes, conditions)
   vision/    detect (card quad) -> features (embedding) -> index -> matcher (+ORB re-rank) -> finish
   db.py      portable SQL; every user table has owner_id; scans keep the photo + confirmed label

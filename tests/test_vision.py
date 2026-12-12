@@ -1,8 +1,8 @@
 import cv2, numpy as np
-from cardvault import config
-from cardvault.vision.detect import CANON_H, CANON_W, find_card
-from cardvault.vision.matcher import Matcher
-from cardvault.vision.synth import simulate_photo
+from jestersvault import config
+from jestersvault.vision.detect import CANON_H, CANON_W, find_card
+from jestersvault.vision.matcher import Matcher
+from jestersvault.vision.synth import simulate_photo
 from conftest import fake_card
 
 
@@ -41,8 +41,8 @@ def test_single_finish_printing_is_not_guessed(catalogue):
 
 
 def test_foil_overlay_scores_higher_than_plain(catalogue):
-    from cardvault.vision.finish import chroma_drift
-    from cardvault.vision.synth import foil_overlay
+    from jestersvault.vision.finish import chroma_drift
+    from jestersvault.vision.synth import foil_overlay
     r = ref(2); rng = np.random.default_rng(4)
     assert chroma_drift(foil_overlay(r, rng), r) > 3 * max(chroma_drift(r, r), 1.0)
 

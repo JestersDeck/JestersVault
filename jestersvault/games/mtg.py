@@ -26,7 +26,7 @@ PROFILE = GameProfile(
 
 API = "https://api.scryfall.com"
 # Scryfall requires a descriptive User-Agent and Accept header, and asks for <=10 req/s.
-HEADERS = {"User-Agent": "CardVault/0.1 (prototype)", "Accept": "application/json;q=0.9,*/*;q=0.8"}
+HEADERS = {"User-Agent": "JestersVault/0.1 (prototype)", "Accept": "application/json;q=0.9,*/*;q=0.8"}
 
 
 def normalize(card: dict) -> dict | None:

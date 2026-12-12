@@ -76,7 +76,7 @@ def download_images(game_id: str, workers: int = 8, log=print) -> None:
     todo = [r for r in rows if not (out_dir / f"{r['external_id']}.jpg").exists()]
     log(f"  downloading {len(todo)} images ({len(rows) - len(todo)} already cached)")
 
-    headers = {"User-Agent": "CardVault/0.1 (prototype)"}
+    headers = {"User-Agent": "JestersVault/0.1 (prototype)"}
 
     def fetch(client: httpx.Client, r) -> bool:
         path = out_dir / f"{r['external_id']}.jpg"

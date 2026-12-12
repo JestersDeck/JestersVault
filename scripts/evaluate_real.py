@@ -23,9 +23,9 @@ import argparse, csv, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cv2, numpy as np
-from cardvault import config, db
-from cardvault.evalkit import report, run_one
-from cardvault.vision.matcher import Matcher
+from jestersvault import config, db
+from jestersvault.evalkit import report, run_one
+from jestersvault.vision.matcher import Matcher
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--dir", type=Path, default=None, help=f"photo folder (default: {config.PHOTOS_DIR})")

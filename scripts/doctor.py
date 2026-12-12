@@ -3,7 +3,7 @@
 import os, sqlite3, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cardvault import config
+from jestersvault import config
 
 def size(p: Path) -> int:
     return sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.exists() else 0
@@ -15,11 +15,12 @@ def human(n: float) -> str:
 def count(p: Path) -> int:
     return sum(1 for f in p.rglob("*") if f.is_file()) if p.exists() else 0
 
+config.migrate_legacy_db()
 print(f"working folder : {config.ROOT}")
 print(f"data folder    : {config.DATA_DIR}")
 inside = config.ROOT in config.DATA_DIR.resolve().parents or config.DATA_DIR.resolve() == config.ROOT
 print("layout         : " + ("OK, all data is inside the working folder" if inside else
-      f"WARNING data is OUTSIDE the working folder (CARDVAULT_DATA={os.environ.get('CARDVAULT_DATA')})"))
+      f"WARNING data is OUTSIDE the working folder (JESTERSVAULT_DATA={os.environ.get('JESTERSVAULT_DATA') or os.environ.get('CARDVAULT_DATA')})"))
 venv = config.ROOT / ".venv"
 print(f"python env     : {venv if venv.exists() else '(none here; using ' + sys.prefix + ')'}")
 print("\n  what                     where                       files      size")

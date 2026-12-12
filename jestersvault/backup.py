@@ -16,14 +16,14 @@ def make_backup(dest_dir: Path | None = None) -> Path:
         raise FileNotFoundError(f"No database at {config.DB_PATH} yet; nothing to back up.")
     dest = Path(dest_dir) if dest_dir else config.BACKUPS_DIR
     dest.mkdir(parents=True, exist_ok=True)
-    out = dest / f"cardvault-{datetime.now():%Y%m%d-%H%M%S}.zip"
+    out = dest / f"jestersvault-{datetime.now():%Y%m%d-%H%M%S}.zip"
     with tempfile.TemporaryDirectory() as td:
-        snap = Path(td) / "cardvault.db"
+        snap = Path(td) / "jestersvault.db"
         src, dst = sqlite3.connect(config.DB_PATH), sqlite3.connect(snap)
         src.backup(dst)               # consistent snapshot even while the server is running
         dst.close(); src.close()
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-            z.write(snap, "cardvault.db")
+            z.write(snap, "jestersvault.db")
             if config.TOKEN_PATH.exists():
                 z.write(config.TOKEN_PATH, "token.txt")
             for folder in (config.SCANS_DIR, config.MODELS_DIR, config.PHOTOS_DIR):

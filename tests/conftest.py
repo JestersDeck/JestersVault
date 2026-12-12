@@ -1,7 +1,7 @@
 import atexit, os, shutil, tempfile
-# Isolated data dir, set BEFORE cardvault is imported anywhere. Removed afterwards so tests leave nothing behind.
-_TMP = tempfile.mkdtemp(prefix="cardvault-test-")
-os.environ["CARDVAULT_DATA"] = _TMP
+# Isolated data dir, set BEFORE jestersvault is imported anywhere. Removed afterwards so tests leave nothing behind.
+_TMP = tempfile.mkdtemp(prefix="jestersvault-test-")
+os.environ["JESTERSVAULT_DATA"] = _TMP
 atexit.register(shutil.rmtree, _TMP, ignore_errors=True)
 
 import json
@@ -9,9 +9,9 @@ import cv2
 import numpy as np
 import pytest
 
-from cardvault import config, db
-from cardvault.vision.detect import CANON_H, CANON_W
-from cardvault.vision.index import build_index
+from jestersvault import config, db
+from jestersvault.vision.detect import CANON_H, CANON_W
+from jestersvault.vision.index import build_index
 
 
 def fake_card(seed: int) -> np.ndarray:

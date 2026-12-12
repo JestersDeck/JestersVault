@@ -1,4 +1,4 @@
-# CardVault: project context for Claude Code
+# JestersVault: project context for Claude Code
 
 Trading-card scanner + collection manager. Phone/PC photo -> identify exact printing -> review inbox -> collection DB on the PC.
 Magic: The Gathering first (proof of concept); designed to cover every TCG eventually and possibly be commercialised.
@@ -7,7 +7,7 @@ See README.md for architecture, measured accuracy and commands. Run `python scri
 ## Owner's requirements (do not drop these)
 - Desktop + mobile; phone uploads go to an INBOX and only enter the collection when the user commits them.
 - Expandable to all TCGs: per-game differences (finish names, where foil appears, how numbers/set codes are printed,
-  text regions) are DATA in `cardvault/games/*` GameProfile / FinishSpec / text parsers, never hard-coded in the engine.
+  text regions) are DATA in `jestersvault/games/*` GameProfile / FinishSpec / text parsers, never hard-coded in the engine.
 - Redundancy: before a scan is flagged "needs attention" the app must have run every check it has (escalation ladder in
   `vision/matcher.py`, cheapest first, stop when sure). A new check = one `_check_x` method appended to LADDER.
 - LEARNING FROM CORRECTIONS, entirely local, nothing sent outside. When a user corrects a card, the program should work
@@ -42,9 +42,10 @@ Catalogue scope for testing: Magic printings from 2015 onward (`game:paper date>
 
 ## One working folder (owner's rule)
 The project root is the single working folder; it contains the code, `.venv/`, and `data/` with EVERY database, image, photo,
-model and backup (see README "One working folder"). Never store program data elsewhere; use the paths in `cardvault/config.py`
+model and backup (see README "One working folder"). Never store program data elsewhere; use the paths in `jestersvault/config.py`
 (add a new constant + create it in `ensure_dirs()` for any new kind of data). Tests must clean up after themselves.
 `scripts/doctor.py` verifies the layout; `scripts/backup.py` backs up the irreplaceable parts (the collection DB, scans, models).
+The project was renamed CardVault -> JestersVault; the folder on disk keeps its old name, so do not rename it.
 
 ## Environment status
 Owner's computer is "Armageddon" (Windows, assumed). Python/Git being installed; follow README "First run on Windows".

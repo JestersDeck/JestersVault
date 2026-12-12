@@ -21,6 +21,7 @@ See README.md for architecture, measured accuracy and commands. Run `python scri
 2. DONE  Real-photo harness (`scripts/evaluate_real.py`) + `corrections` table recording predicted vs confirmed.
          NEXT ACTION: run the harness on the owner's REAL photos (files named set_number[_finish].jpg). All results so
          far are on SIMULATED photos and are optimistic proxies.
+   (2026-12-12: first 11 real photos run; fixes from them are in README "First real photos". Need more, and foils.)
 3. TODO  Diagnosis of corrections: error type (wrong card / printing / finish / bad photo), per-region foil sheen using
          FinishSpec.foil_regions, pixel-diff maps between confusable printings, confusable-pair memory, finish classifier
          trained on confirmed labels (replaces the heuristic in vision/finish.py), promotion gates.

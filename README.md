@@ -17,7 +17,7 @@ is the check. If anything fails, fix the project, not the machine, and note it h
 3. Unzip the project somewhere ordinary, e.g. `Documents\CardVault` (not a hidden folder, no OneDrive-synced
    Desktop/Documents if it is set to "files on demand"; large downloads can stall there).
 4. In that folder: `python scripts/bootstrap.py --quick` (about a minute: installs, loads two sets, builds the
-   index, runs the tests). All 42 tests should pass.
+   index, runs the tests). All 47 tests should pass.
 5. Then the full 2015-forward data: `python scripts/bootstrap.py` (~20-30 min, ~7 GB, safe to re-run if interrupted).
 6. Start it: `.venv\Scripts\python -m jestersvault.server`, open http://localhost:8000.
    The first start may show a Windows Firewall prompt: allow **Private networks** so your phone can reach it.
@@ -112,6 +112,7 @@ checks ran and which were wrong or silent.
 | embedding | nearest cards by look | ~10 ms | always |
 | geometry | keypoints that agree under one perspective transform | ~50 ms | always |
 | ocr | read printed collector number, set code, title; cross-check each candidate; can *propose* a printing visual search missed | ~1 s | only if unsure |
+| name | if the picture matched almost nothing, search the catalogue for the title that was read | ~1 s | only if unsure |
 | symbol | set-symbol outline match | ~30 ms | diagnostics only (see below) |
 
 To add a check: write a `_check_x(self, ctx)` method in `vision/matcher.py` and append it to `LADDER`.
@@ -137,6 +138,9 @@ number (foil-only star twins, "The List" reprints) stay flagged as look-alikes, 
 fixing the way text evidence was trusted) more than raw accuracy (+0.7 pts overall, +3 on hard cases).
 Real phone photos are usually sharper relative to the card than my simulation, so OCR should read more of
 them; that is exactly what `evaluate_real.py` will tell us.
+
+**Also measured and rejected:** verifying 40 look-alikes instead of 12 when unsure (131 of 150 simulated photos
+right both with and without it, 0.6 s slower).
 
 **Measured and rejected:** the set-symbol check is a real signal alone (70% vs 38% chance at picking the right
 printing among same-card printings) but added nothing when fused (500 photos: 88.2% with or without it, worse
@@ -171,6 +175,13 @@ separately, ranks failures with the full check trail and photo-quality problems,
 it skipped because they aren't ingested. `--from-db` labels are biased toward the app's own guesses; a labelled
 folder is the unbiased test.
 
+### First real photos (11 cards, 2026-12-12, one phone, mostly one set)
+
+Before fixes: 9 of 11 exact printings (one more had been accepted wrongly by hand, then corrected); the collector
+number was never read, because modern frames print `R 0145` and only `0145 R` was understood. After fixing that,
+the card outline under glare, and adding the title search: 11 of 11. The same photos were used to find the
+problems, so this is **not** an independent accuracy figure.
+
 ## Learning from corrections (local only; nothing leaves the machine)
 
 Built so far: every commit is compared with what the app predicted and stored in `corrections`
@@ -188,7 +199,9 @@ Per-game differences (finish names, where foil appears, how numbers/set codes ar
 
 ## Known limitations / next steps
 
-1. **Foil/finish is the weakest part.** Today: a chroma-drift heuristic, calibrated on *simulated* foil only,
+1. **Foil/finish is the weakest part.** Magic prints a star between set code and language on foils and a dot on
+   non-foils; `vision/mark.py` reads it when it can (confidence 0.75, so you still confirm). On the first real
+   photos it read 10 of 10 outlined cards correctly, but only one of those was a foil. Otherwise: a chroma-drift heuristic, calibrated on *simulated* foil only,
    and the UI always asks you to confirm when both finishes exist. Next: multi-frame capture + a classifier
    trained on real confirmed scans. Holo / reverse-holo / textured foils need per-game handling.
 2. **Same art, same printed number** (7ED vs its foil-only ★ twin, "The List" reprints) can be separated by neither

@@ -9,9 +9,11 @@ checks were run and which of them were wrong or silent.
 The ladder:
   detect -> embedding -> geometry (ORB keypoints)         always (~50 ms)
          -> ocr (printed number / set code / title)       only if still unsure (~1 s)
+         -> name (search the catalogue by the title)      only if the picture match is weak
          -> symbol (set-symbol outline)                   diagnostics only: measured as no help so far
 To add a check: write a method `_check_x(self, ctx) -> str` and append it to LADDER.
 """
+import difflib
 import time
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -23,10 +25,11 @@ from .. import config, db
 from ..games import get_profile
 from . import ocr as ocr_mod
 from .detect import CANON_H, CANON_W, HIRES_H, HIRES_W, Detection, find_card, warp_quad
-from .evidence import evaluate as ocr_evidence, _leading_int
+from .evidence import evaluate as ocr_evidence, norm, _leading_int
 from .features import Embedder
 from .finish import FinishGuess, estimate_finish
 from .index import CardIndex
+from .mark import MARK_H, MARK_W, read_mark
 from .quality import measure as measure_quality, problems as quality_problems
 from .symbol import symbol_score
 
@@ -37,6 +40,9 @@ from .symbol import symbol_score
 SYMBOL_WEIGHT = 0.0
 SHORTLIST = 12
 INLIER_FULL_SCORE = 60.0   # RANSAC inliers that count as a "certain" geometric match
+WEAK_INLIERS = 20          # below this the picture has not really matched anything
+NAME_CUTOFF = 0.75         # how close a read title must be to a catalogue name to propose it
+MARK_CONFIDENCE = 0.75     # printed finish mark; under the 0.8 bulk-commit bar until more real foils confirm it
 
 
 @dataclass
@@ -130,7 +136,8 @@ class Matcher:
             self.known_sets = {r[0] for r in c.execute(
                 "SELECT DISTINCT set_code FROM printings WHERE game_id=? AND set_code IS NOT NULL", (game_id,))}
         # The ladder, cheapest first. (name, method). Append here to add a check.
-        self.LADDER = [("ocr", self._check_ocr)] if self.ocr_enabled else []
+        self.LADDER = [("ocr", self._check_ocr), ("name", self._check_name)] if self.ocr_enabled else []
+        self._names: dict[str, set[str]] | None = None
         if self.profile.symbol_band and (SYMBOL_WEIGHT > 0 or diagnostics):
             self.LADDER.append(("symbol", self._check_symbol))
 
@@ -169,7 +176,45 @@ class Matcher:
             ctx.hires = [h, cv2.rotate(h, cv2.ROTATE_180)]
         return ctx.hires
 
+    def _add(self, ctx: _Ctx, rows: list[dict], views: tuple[int, ...] | None = None) -> None:
+        """Bring printings into the running: score them by look, then verify by geometry."""
+        new = [p for p in rows if p["id"] not in ctx.cands]
+        scored = self.index.score_ids(ctx.qvecs, [p["id"] for p in new])
+        for p in new:
+            emb, q = scored.get(p["id"], (0.0, 0))
+            c = ctx.cands[p["id"]] = {**p, "emb_score": emb, "_view": q, "inliers": 0, "injected": True}
+            c["inliers"] = self._verify(ctx, c, views or (q,))
+            if ctx.ocr:
+                c["evidence"] = ocr_evidence(ctx.ocr, c)
+
+    def _rows(self, ids: list[str]) -> list[dict]:
+        with db.session() as c:
+            return [db.printing_row(r) for r in c.execute(
+                f"SELECT * FROM printings WHERE id IN ({','.join('?' * len(ids))})", ids)]
+
     # ---------------------------------------------------------------- checks (each returns a note)
+    def _check_name(self, ctx: _Ctx) -> str:
+        """A readable title names the card even when the picture cannot (card cut off, edges not found)."""
+        title = norm(ctx.ocr.title if ctx.ocr else None)
+        if len(title) < 5 or max(c["inliers"] for c in ctx.cands.values()) >= WEAK_INLIERS:
+            return "not needed"
+        if self._names is None:
+            self._names = {}
+            with db.session() as c:
+                for (name,) in c.execute("SELECT DISTINCT name FROM printings WHERE game_id=?", (self.game_id,)):
+                    for face in [name, *name.split("//")]:
+                        self._names.setdefault(norm(face), set()).add(name)
+        close = difflib.get_close_matches(title, list(self._names), n=3, cutoff=NAME_CUTOFF)
+        names = sorted({n for k in close for n in self._names[k]})
+        if not names:
+            return "title matches no card name"
+        with db.session() as c:
+            ids = [r[0] for r in c.execute(f"SELECT id FROM printings WHERE game_id=? AND name IN "
+                                           f"({','.join('?' * len(names))})", (self.game_id, *names))]
+        best = sorted(self.index.score_ids(ctx.qvecs, ids).items(), key=lambda kv: -kv[1][0])[:8]
+        self._add(ctx, self._rows([i for i, _ in best]), views=(0, 1))
+        return f"title suggests {', '.join(names[:2])}"
+
     def _check_ocr(self, ctx: _Ctx) -> str:
         top = ctx.cands[ctx.visual_top]
         first = top["_view"]
@@ -192,12 +237,7 @@ class Matcher:
                 else:
                     rows = []
             proposed = [db.printing_row(r) for r in rows if _leading_int(r["collector_number"]) == rd.number][:4]
-            new = [p for p in proposed if p["id"] not in ctx.cands]
-            scored = self.index.score_ids(ctx.qvecs, [p["id"] for p in new])
-            for p in new:
-                emb, q = scored.get(p["id"], (0.0, 0))
-                ctx.cands[p["id"]] = {**p, "emb_score": emb, "_view": q, "inliers": 0, "injected": True}
-                ctx.cands[p["id"]]["inliers"] = self._verify(ctx, ctx.cands[p["id"]], (q,))
+            self._add(ctx, proposed)
         for c in ctx.cands.values():
             c["evidence"] = ocr_evidence(rd, c)
         # A digit misread ("23" read as "3") can name a real but wrong card. If the title clearly names
@@ -282,6 +322,22 @@ class Matcher:
             res.verdict, res.confident = "visual_only", visual_ok and not res.ambiguous_printing
         return res.confident
 
+    def _marked_finish(self, ctx: _Ctx, top: dict) -> FinishGuess | None:
+        """The finish as printed on the card, for games that print it. None -> fall back to judging the sheen."""
+        box, allowed = self.profile.finish_mark_box, top["finishes"]
+        set_code = top.get("set_code")
+        if not box or not ctx.det.found or len(allowed) < 2 or not set_code:
+            return None
+        card = warp_quad(ctx.img, ctx.det.quad, (MARK_W, MARK_H))
+        if top["view"]:
+            card = cv2.rotate(card, cv2.ROTATE_180)
+        x0, y0, x1, y1 = box
+        mark = read_mark(card[int(y0 * MARK_H):int(y1 * MARK_H), int(x0 * MARK_W):int(x1 * MARK_W)], len(set_code))
+        for spec in self.profile.finish_specs:
+            if mark and spec.printed_mark == mark and spec.id in allowed:
+                return FinishGuess(spec.id, MARK_CONFIDENCE, None, f"printed {mark} next to the set code")
+        return None
+
     # ---------------------------------------------------------------- main entry
     def identify(self, img: np.ndarray, topk: int = 5, escalate: str = "auto", only: tuple[str, ...] | None = None) -> MatchResult:
         """escalate='auto' stops as soon as sure; 'all' runs every check (for measuring each one).
@@ -339,7 +395,8 @@ class Matcher:
             res.card = views[top["view"]]
             t = time.perf_counter()
             ref = self.refs.get(top["image_path"]) if top.get("image_path") else None
-            res.finish = estimate_finish(res.card, ref[0] if ref else None, top["finishes"])
+            res.finish = (self._marked_finish(ctx, top)
+                          or estimate_finish(res.card, ref[0] if ref else None, top["finishes"]))
             full = self.refs.get_full(top["image_path"]) if top.get("image_path") else None
             res.quality = measure_quality(self._hires(ctx)[top["view"]], det, full)
             res.quality["problems"] = quality_problems(res.quality)

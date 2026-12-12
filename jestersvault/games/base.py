@@ -16,6 +16,7 @@ class FinishSpec:
     label: str
     foil_regions: tuple[str, ...] = ()
     note: str = ""
+    printed_mark: str = ""   # "star" / "dot" if the card itself prints which finish it is (see vision/mark.py)
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,7 @@ class GameProfile:
     title_box: tuple[float, float, float, float] | None = None
     footer_box: tuple[float, float, float, float] | None = None   # collector number / set code / copyright
     symbol_band: tuple[float, float, float, float] | None = None  # search band for the set symbol
+    finish_mark_box: tuple[float, float, float, float] | None = None  # line holding the printed finish mark
 
 
 class GameAdapter(Protocol):

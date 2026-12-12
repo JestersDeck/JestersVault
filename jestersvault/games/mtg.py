@@ -13,8 +13,8 @@ PROFILE = GameProfile(
     art_box=(0.078, 0.115, 0.922, 0.553),
     finishes=("nonfoil", "foil", "etched"),
     finish_specs=(
-        FinishSpec("nonfoil", "Non-foil"),
-        FinishSpec("foil", "Foil", ("*",), "rainbow sheen over the whole card face"),
+        FinishSpec("nonfoil", "Non-foil", printed_mark="dot"),
+        FinishSpec("foil", "Foil", ("*",), "rainbow sheen over the whole card face", printed_mark="star"),
         FinishSpec("etched", "Etched foil", ("*",), "textured metallic foil; no rainbow, a flat sheen"),
     ),
     title_box=(0.04, 0.03, 0.80, 0.085),
@@ -22,6 +22,8 @@ PROFILE = GameProfile(
     # Right end of the type line. Its height differs by frame era, so this is a search band
     # (matched by template), not an exact box. Alpha/Beta-era cards have no symbol at all.
     symbol_band=(0.78, 0.525, 0.95, 0.625),
+    # "ECC • EN" on non-foils, "ECC ★ EN" on foils
+    finish_mark_box=(0.03, 0.915, 0.45, 0.995),
 )
 
 API = "https://api.scryfall.com"

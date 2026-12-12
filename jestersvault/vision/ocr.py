@@ -22,6 +22,7 @@ LANGS = "EN|DE|FR|IT|ES|PT|JA|KO|RU|ZHS|ZHT|PH|LA|GR|HE|AR|SA"
 _SET_RE = re.compile(rf"(?<![A-Z0-9])([A-Z0-9]{{3,5}})(?:\s*[·•\-\.\*:★☆]\s*|\s+)(?:{LANGS})")
 _NUM_RE = re.compile(r"(?<!\d)(\d{1,4})\s*[/:]\s*(\d{1,4})(?!\d)")
 _BARE_RE = re.compile(r"^\s*(\d{3,4})\s*([CURMSLTP])?\s*$")        # "336 R" style (no printed total)
+_BARE_AFTER_RE = re.compile(r"^\s*[CURMSLTP]\s*(\d{3,4})\s*$")   # "R 0145": modern frames put rarity first
 _RARITY = re.compile(r"^[CURMSLTP]$")
 _CONFUSIONS = str.maketrans({"O": "0", "I": "1", "L": "1", "S": "5", "B": "8", "Z": "2"})
 _BOILER = re.compile(r"wizards|illus|™|©|coast|\bTM\b", re.I)
@@ -89,6 +90,10 @@ def parse_footer(lines: list[str], confs: list[float], known_sets: set[str]) -> 
         number, total = best
     else:  # bare "336" + rarity letter (same box or the next one): number known, total unknown
         for k, (t, _) in enumerate(good):
+            after = _BARE_AFTER_RE.match(t)
+            if after:
+                number = int(after.group(1))
+                break
             m = _BARE_RE.match(t)
             if m and (m.group(2) or (k + 1 < len(good) and _RARITY.match(good[k + 1][0]))):
                 number = int(m.group(1))

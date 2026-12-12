@@ -75,10 +75,20 @@ def _candidate_masks(gray: np.ndarray, bgr: np.ndarray):
     blur = cv2.GaussianBlur(gray, (5, 5), 0)
     k = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
     edges = cv2.Canny(blur, 40, 120)
-    yield cv2.morphologyEx(edges, cv2.MORPH_CLOSE, k, iterations=3)
+    closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, k, iterations=3)
+    yield closed
     _, otsu = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     yield cv2.morphologyEx(otsu, cv2.MORPH_OPEN, k, iterations=2)
-    yield cv2.morphologyEx(255 - otsu, cv2.MORPH_OPEN, k, iterations=2)
+    dark = cv2.morphologyEx(255 - otsu, cv2.MORPH_OPEN, k, iterations=2)
+    yield dark
+    # Uneven light can defeat brightness alone (on a real photo glare melted one corner of a card into the white
+    # paper) while the card's edge is still there to see. So also try "darker than the table" plus everything
+    # enclosed by the edge outline, with hairlines (paper creases, table seams) rubbed away: the two lose
+    # different parts of a card, and together they keep all four corners.
+    outer, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    filled = cv2.drawContours(np.zeros_like(gray), outer, -1, 255, -1)
+    filled = cv2.morphologyEx(filled, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15)))
+    yield cv2.bitwise_or(filled, dark)
     # Saturation separates a coloured card from a plain table; a good third opinion.
     sat = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)[..., 1]
     _, sm = cv2.threshold(cv2.GaussianBlur(sat, (5, 5), 0), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)

@@ -1,6 +1,8 @@
-import os, tempfile
-# Isolated data dir, set BEFORE cardvault is imported anywhere.
-os.environ["CARDVAULT_DATA"] = tempfile.mkdtemp(prefix="cardvault-test-")
+import atexit, os, shutil, tempfile
+# Isolated data dir, set BEFORE cardvault is imported anywhere. Removed afterwards so tests leave nothing behind.
+_TMP = tempfile.mkdtemp(prefix="cardvault-test-")
+os.environ["CARDVAULT_DATA"] = _TMP
+atexit.register(shutil.rmtree, _TMP, ignore_errors=True)
 
 import json
 import cv2

@@ -40,6 +40,12 @@ Catalogue scope for testing: Magic printings from 2015 onward (`game:paper date>
 - Index is brute-force cosine (61k cards: 1.5 GB RAM, ~0.5 s/scan). FAISS/pgvector is the planned swap if it grows a lot.
 - Finish (foil vs non-foil) is the weakest area; the heuristic is calibrated on SIMULATED foil only.
 
+## One working folder (owner's rule)
+The project root is the single working folder; it contains the code, `.venv/`, and `data/` with EVERY database, image, photo,
+model and backup (see README "One working folder"). Never store program data elsewhere; use the paths in `cardvault/config.py`
+(add a new constant + create it in `ensure_dirs()` for any new kind of data). Tests must clean up after themselves.
+`scripts/doctor.py` verifies the layout; `scripts/backup.py` backs up the irreplaceable parts (the collection DB, scans, models).
+
 ## Conventions
 - Plain portable SQL (SQLite now, Postgres later); owner_id on user tables; scans keep photo + check trail + final label.
 - Add a regression test for every bug found. Keep tests network-free (tests/conftest.py builds a fake catalogue).

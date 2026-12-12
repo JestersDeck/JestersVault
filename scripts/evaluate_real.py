@@ -28,13 +28,14 @@ from cardvault.evalkit import report, run_one
 from cardvault.vision.matcher import Matcher
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--dir", type=Path)
+ap.add_argument("--dir", type=Path, default=None, help=f"photo folder (default: {config.PHOTOS_DIR})")
 ap.add_argument("--from-db", action="store_true")
 ap.add_argument("--game", default="mtg")
 ap.add_argument("--limit", type=int)
 a = ap.parse_args()
 if not a.dir and not a.from_db:
-    ap.error("give --dir or --from-db")
+    a.dir = config.PHOTOS_DIR          # the one place to drop your labelled photos
+    print(f"(using {a.dir})")
 
 
 def find_printing(conn, game, set_code, number):

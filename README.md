@@ -3,6 +3,31 @@
 Scan trading cards with a phone or PC, identify the exact printing, review, then add to a
 collection database on your PC. Magic: The Gathering first; built so other games plug in.
 
+## One working folder
+
+Everything lives in a single folder (this one). Open your Claude Code session here and run everything from here.
+
+```
+CardVault/                   <- the one working folder (project root)
+  cardvault/  scripts/  tests/  README.md  CLAUDE.md  pyproject.toml  .git/   <- code
+  .venv/                     <- the Python environment (created by bootstrap; nothing is installed system-wide)
+  data/                      <- ALL program data; nothing is stored anywhere else
+    cardvault.db             <- database: card catalogue, YOUR COLLECTION, scans, corrections
+    images/mtg/              <- reference card images (re-downloadable, large)
+    index/                   <- recognition index (rebuildable)
+    scans/                   <- every photo you uploaded + its cropped card (also future training data)
+    test_photos/             <- drop YOUR labelled real photos here (set_number.jpg) for evaluate_real.py
+    models/                  <- what the program learns from corrections (versioned)
+    backups/                 <- zips made by scripts/backup.py
+    token.txt                <- phone pairing token
+```
+
+* `python scripts/doctor.py` shows where everything is, how big it is, and warns if anything points outside the folder.
+* `python scripts/backup.py` snapshots what cannot be re-created (database, scans, test photos, models, token), a few MB
+  instead of GBs. Card images and the index are left out: the ingest scripts rebuild them. Run it before big changes.
+* Moving to another computer or drive: copy the folder (or just `data/` + a fresh unzip of the code) and run `bootstrap.py`.
+* Put the folder somewhere ordinary (e.g. `Documents`), not inside a hidden directory.
+
 ## Run it
 
 ```bash
@@ -106,7 +131,8 @@ The index is brute-force today; FAISS/pgvector is the planned swap if it grows p
 ## Test it on your real photos (the number that matters)
 
 ```bash
-python scripts/evaluate_real.py --dir ~/card_photos     # files named  set_number[_finish].jpg  or a labels.csv
+python scripts/evaluate_real.py                         # reads data/test_photos/ (files named  set_number[_finish].jpg)
+python scripts/evaluate_real.py --dir ~/card_photos     # or any other folder; or a labels.csv next to the photos
 python scripts/evaluate_real.py --from-db               # photos you already scanned and committed
 ```
 

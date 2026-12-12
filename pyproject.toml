@@ -1,0 +1,18 @@
+[project]
+name = "cardvault"
+version = "0.1.0"
+description = "Multi-game trading card scanner and collection manager (prototype)"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy", "opencv-python-headless>=4.10,<5", "fastapi", "uvicorn", "python-multipart",
+  "httpx", "qrcode", "rapidocr", "onnxruntime",
+]
+[project.optional-dependencies]
+dev = ["pytest", "scipy"]
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+include = ["cardvault*"]
+[tool.setuptools.package-data]
+cardvault = ["server/static/*"]

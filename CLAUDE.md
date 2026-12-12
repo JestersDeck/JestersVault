@@ -46,6 +46,12 @@ model and backup (see README "One working folder"). Never store program data els
 (add a new constant + create it in `ensure_dirs()` for any new kind of data). Tests must clean up after themselves.
 `scripts/doctor.py` verifies the layout; `scripts/backup.py` backs up the irreplaceable parts (the collection DB, scans, models).
 
+## Environment status
+Owner's computer is "Armageddon" (Windows, assumed). Python/Git being installed; follow README "First run on Windows".
+The bootstrap script's Windows paths are UNTESTED: if `python scripts/bootstrap.py --quick` fails there, fix the project
+and add a regression test where possible. Cloud sessions cannot reach that computer (Remote Control folders were
+listed as not available), so development happens in a Claude Code session running on it.
+
 ## Conventions
 - Plain portable SQL (SQLite now, Postgres later); owner_id on user tables; scans keep photo + check trail + final label.
 - Add a regression test for every bug found. Keep tests network-free (tests/conftest.py builds a fake catalogue).

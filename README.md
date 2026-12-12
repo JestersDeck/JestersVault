@@ -3,6 +3,32 @@
 Scan trading cards with a phone or PC, identify the exact printing, review, then add to a
 collection database on your PC. Magic: The Gathering first; built so other games plug in.
 
+## First run on Windows (checklist)
+
+The setup script's Windows paths were written but have **not yet been run on Windows**; the `--quick` step below
+is the check. If anything fails, fix the project, not the machine, and note it here.
+
+1. Install Python 3.11+ (3.13 is what was tested) and Git:
+   `winget install Python.Python.3.13` and `winget install Git.Git`
+   (or python.org's installer, ticking **Add python.exe to PATH**).
+2. Open a **new** terminal (an old one won't see the change) and check `python --version` and `git --version`.
+   If `python` opens the Microsoft Store, turn off the python.exe entries under Settings > Apps > Advanced app
+   settings > App execution aliases, or use `py` instead of `python`.
+3. Unzip the project somewhere ordinary, e.g. `Documents\CardVault` (not a hidden folder, no OneDrive-synced
+   Desktop/Documents if it is set to "files on demand"; large downloads can stall there).
+4. In that folder: `python scripts/bootstrap.py --quick` (about a minute: installs, loads two sets, builds the
+   index, runs the tests). All 39 tests should pass.
+5. Then the full 2015-forward data: `python scripts/bootstrap.py` (~20-30 min, ~7 GB, safe to re-run if interrupted).
+6. Start it: `.venv\Scripts\python -m cardvault.server`, open http://localhost:8000.
+   The first start may show a Windows Firewall prompt: allow **Private networks** so your phone can reach it.
+7. Phone: same Wi-Fi, open the Pair phone tab and scan the QR code.
+8. `python scripts/doctor.py` should report "layout: OK". Run `python scripts/backup.py` before big changes.
+9. Push to GitHub: create an empty private repo, then
+   `git remote add origin <url>` and `git push -u origin main` (Git will open a one-time GitHub login).
+
+Known things to watch on Windows: antivirus slowing the 60k image downloads (re-run bootstrap to resume), long paths
+if the folder is nested deeply (keep it short), and the phone upload needing the firewall allowance in step 6.
+
 ## One working folder
 
 Everything lives in a single folder (this one). Open your Claude Code session here and run everything from here.
